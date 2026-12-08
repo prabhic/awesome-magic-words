@@ -4,6 +4,8 @@
 
 "You can only ask for what you can imagine." An agent builds the generic version of whatever you ask for. A precise term like *optimistic UI*, *event-sourced* or *strangler pattern* tells it exactly which approach you mean. This list collects those terms, explains what each one makes the agent do, and links to where it came from.
 
+Browse the list as a star map at [prabhanjan.in/awesome-magic-words](https://prabhanjan.in/awesome-magic-words/).
+
 Each section is a table: the term, what it means in plain words, what the agent does differently when you use it, and where it came from. Short source names such as poteto and swyx are linked once in the Sources section at the end.
 
 ## Contents

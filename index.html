@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awesome Magic Words</title>
+<meta name="description" content="Terms of art from software craft that steer AI coding agents toward a specific way of building.">
+<style>
+  :root { --bg:#05060a; --line:rgba(255,255,255,.07); --dim:rgba(255,255,255,.35); --text:#e8e8ef; --accent:#ffd98a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font:14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; overflow:hidden; }
+  #sky { position:fixed; inset:0; display:flex; flex-direction:column; }
+  .band { position:relative; flex:1; border-top:1px solid var(--line); }
+  .band:first-child { border-top:0; }
+  .band-label { position:absolute; left:20px; top:50%; transform:translateY(-50%);
+    font:11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.12em; text-transform:uppercase;
+    color:rgba(255,255,255,.22); pointer-events:none; transition:color .3s; }
+  .band.hit .band-label { color:var(--accent); }
+  .band.empty .band-label::after { content:" · no entries yet"; text-transform:none; letter-spacing:0; }
+  .star { position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; padding:0; border:0;
+    background:none; cursor:pointer; transition:opacity .3s; }
+  .star::before { content:""; position:absolute; left:50%; top:50%; width:var(--s,3px); height:var(--s,3px);
+    transform:translate(-50%,-50%); border-radius:50%; background:#fff;
+    box-shadow:0 0 6px 1px rgba(255,255,255,.55); transition:all .25s; animation:twinkle var(--t,4s) ease-in-out infinite; }
+  .star.warn::before { background:#ff8f8f; box-shadow:0 0 6px 1px rgba(255,120,120,.5); }
+  .star:hover::before, .star:focus-visible::before, .star.on::before { width:7px; height:7px; background:var(--accent);
+    box-shadow:0 0 14px 4px rgba(255,217,138,.6); animation:none; }
+  .star:focus-visible { outline:none; }
+  .star.left .name { left:auto; right:16px; }
+  .star .name { position:absolute; left:16px; top:50%; transform:translateY(-50%); white-space:nowrap;
+    font:12px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--accent); opacity:0; pointer-events:none; transition:opacity .25s; }
+  .searching .star.on .name { opacity:.9; }
+  .searching .star:not(.on) { opacity:.15; }
+  @keyframes twinkle { 50% { opacity:.45; } }
+  @media (prefers-reduced-motion:reduce) { .star::before { animation:none; } }
+
+  #top { position:fixed; top:16px; left:50%; transform:translateX(-50%); width:min(440px, calc(100% - 32px)); z-index:5; }
+  #q { width:100%; padding:9px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.12);
+    background:rgba(10,12,18,.75); backdrop-filter:blur(6px); color:var(--text); font:inherit; outline:none; }
+  #q:focus { border-color:rgba(255,217,138,.45); }
+  #q::placeholder { color:rgba(255,255,255,.3); }
+  #repo { position:fixed; top:22px; right:20px; z-index:5; color:rgba(255,255,255,.3); font-size:12px; text-decoration:none; }
+  #repo:hover { color:var(--text); }
+
+  #tip { position:fixed; z-index:10; width:320px; padding:12px 14px; border-radius:10px; pointer-events:none;
+    background:rgba(14,16,24,.96); border:1px solid rgba(255,255,255,.1); box-shadow:0 10px 30px rgba(0,0,0,.6);
+    opacity:0; transition:opacity .15s; }
+  #tip.show { opacity:1; }
+  #tip h3 { margin:0 0 2px; font:600 14px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--accent); }
+  #tip .sec { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; }
+  #tip p { margin:8px 0 0; color:#cfd0da; }
+  #tip b { display:block; margin-top:8px; font-size:11px; color:var(--dim); font-weight:500; text-transform:uppercase; letter-spacing:.08em; }
+  #tip b + p { margin-top:2px; }
+  #tip .src { margin-top:8px; font-size:11px; color:var(--dim); }
+
+  #results { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); width:min(720px, calc(100% - 32px));
+    max-height:30vh; overflow:auto; z-index:5; border-radius:12px; background:rgba(10,12,18,.9); backdrop-filter:blur(6px);
+    border:1px solid rgba(255,255,255,.08); display:none; }
+  #results.show { display:block; }
+  #results button { display:block; width:100%; text-align:left; padding:9px 14px; border:0; border-top:1px solid var(--line);
+    background:none; color:#cfd0da; font:inherit; cursor:pointer; }
+  #results button:first-child { border-top:0; }
+  #results button:hover, #results button:focus-visible { background:rgba(255,255,255,.04); outline:none; }
+  #results code { color:var(--accent); font-size:13px; }
+  #results .count { padding:8px 14px; font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; }
+  #err { position:fixed; inset:0; display:none; place-items:center; color:var(--dim); }
+</style>
+</head>
+<body>
+<div id="sky" aria-label="Software stack, one star per term"></div>
+<div id="top"><input id="q" type="search" placeholder="Search: backend, latency, tests…" aria-label="Search terms" autocomplete="off"></div>
+<a id="repo" href="https://github.com/prabhic/awesome-magic-words">GitHub ↗</a>
+<div id="tip" role="tooltip"></div>
+<div id="results" aria-live="polite"></div>
+<div id="err">Could not load the list. <a href="https://github.com/prabhic/awesome-magic-words">Read it on GitHub</a>.</div>
+<script>
+// Single source of truth: the readme. Every row of every table becomes a star.
+const SKIP = new Set(['Contents', 'Tools', 'Sources', 'Contributing']);
+const WARN = 'Phrases That Do Not Work';
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md = s => esc(s).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/`([^`]+)`/g, '$1');
+
+function parse(text) {
+  const sections = [];
+  for (const chunk of text.split(/^## /m).slice(1)) {
+    const name = chunk.split('\n', 1)[0].trim();
+    if (SKIP.has(name)) continue;
+    const rows = chunk.split('\n').filter(l => l.startsWith('| `'))
+      .map(l => l.trim().slice(1, -1).split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|')));
+    sections.push({ name, terms: rows.map(c => c.length === 4
+      ? { term: c[0].replace(/`/g, ''), meaning: c[1], agent: c[2], source: c[3] }
+      : { term: c[0].replace(/`/g, ''), why: c[1], source: c[2] }) });
+  }
+  return sections;
+}
+
+// Deterministic positions, so a star stays in the same place on every visit.
+function rng(seed) { let h = 2166136261; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
+
+function place(terms, name) {
+  const pts = [];
+  for (const t of terms) {
+    const r = rng(name + t.term); let best, bestD = -1;
+    for (let i = 0; i < 40; i++) {               // ponytail: best-of-40 spacing, fine for dozens of stars per band
+      const p = [18 + r() * 78, 20 + r() * 60];
+      // bands are ~16x wider than tall, so weight horizontal distance accordingly
+      const d = Math.min(Infinity, ...pts.map(q => Math.hypot((p[0] - q[0]) * 16, p[1] - q[1])));
+      if (d > bestD) { best = p; bestD = d; }
+    }
+    pts.push(best);
+  }
+  return pts;
+}
+
+const all = [];
+function render(sections) {
+  const sky = $('#sky');
+  for (const sec of sections) {
+    const band = document.createElement('section');
+    band.className = 'band' + (sec.terms.length ? '' : ' empty');
+    band.innerHTML = `<div class="band-label">${esc(sec.name)}</div>`;
+    const pts = place(sec.terms, sec.name), r = rng(sec.name);
+    sec.terms.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.className = 'star' + (sec.name === WARN ? ' warn' : '') + (pts[i][0] > 72 ? ' left' : '');
+      b.style.left = pts[i][0] + '%'; b.style.top = pts[i][1] + '%';
+      b.style.setProperty('--s', (2 + r() * 2.5).toFixed(1) + 'px');
+      b.style.setProperty('--t', (3 + r() * 4).toFixed(1) + 's');
+      b.setAttribute('aria-label', t.term);
+      b.innerHTML = `<span class="name">${esc(t.term)}</span>`;
+      const item = { ...t, section: sec.name, el: b, band,
+        hay: [t.term, t.meaning, t.agent, t.why, sec.name].join(' ').toLowerCase() };
+      b.addEventListener('mouseenter', () => tip(item));
+      b.addEventListener('focus', () => tip(item));
+      b.addEventListener('mouseleave', hide); b.addEventListener('blur', hide);
+      b.addEventListener('click', () => { navigator.clipboard?.writeText(t.term); tip(item, 'Copied'); });
+      band.appendChild(b); all.push(item);
+    });
+    sky.appendChild(band);
+  }
+}
+
+function tip(t, note) {
+  const el = $('#tip');
+  el.innerHTML = `<div class="sec">${esc(t.section)}${note ? ' · ' + note : ''}</div><h3>${esc(t.term)}</h3>` +
+    (t.why ? `<b>Why it does not work</b><p>${md(t.why)}</p>`
+           : `<p>${md(t.meaning)}</p><b>What the agent does differently</b><p>${md(t.agent)}</p>`) +
+    `<div class="src">Source: ${md(t.source)} · click to copy</div>`;
+  const r = t.el.getBoundingClientRect(), w = 320, h = el.offsetHeight;
+  let x = r.left + 18, y = r.top - h / 2;
+  if (x + w > innerWidth - 12) x = r.left - w - 8;
+  y = Math.max(12, Math.min(y, innerHeight - h - 12));
+  el.style.left = Math.max(12, x) + 'px'; el.style.top = y + 'px';
+  el.classList.add('show');
+}
+function hide() { $('#tip').classList.remove('show'); }
+
+function search(q) {
+  q = q.trim().toLowerCase();
+  document.body.classList.toggle('searching', !!q);
+  const re = new RegExp('\\b' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));  // match from the start of a word
+  const hits = q ? all.filter(t => re.test(t.hay)) : [];
+  all.forEach(t => t.el.classList.toggle('on', hits.includes(t)));
+  document.querySelectorAll('.band').forEach(b => b.classList.toggle('hit', hits.some(t => t.band === b)));
+  const box = $('#results');
+  box.classList.toggle('show', !!q);
+  box.innerHTML = q ? `<div class="count">${hits.length} ${hits.length === 1 ? 'term' : 'terms'}</div>` +
+    hits.map((t, i) => `<button data-i="${i}"><code>${esc(t.term)}</code> — ${md(t.meaning || t.why)}</button>`).join('') : '';
+  box.querySelectorAll('button').forEach(b => {
+    const t = hits[b.dataset.i];
+    b.addEventListener('mouseenter', () => tip(t)); b.addEventListener('mouseleave', hide);
+    b.addEventListener('click', () => t.el.focus());
+  });
+}
+
+$('#q').addEventListener('input', e => search(e.target.value));
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { $('#q').value = ''; search(''); hide(); }
+  else if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); $('#q').focus(); }
+});
+
+fetch('readme.md').then(r => { if (!r.ok) throw r; return r.text(); })
+  .then(t => render(parse(t)))
+  .catch(() => $('#err').style.display = 'grid');
+</script>
+</body>
+</html>
