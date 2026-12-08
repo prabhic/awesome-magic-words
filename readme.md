@@ -23,10 +23,7 @@ Each section is a table: the term, what it means in plain words, what the agent 
 
 ## Agent Control
 
-| Term                       | What it means                                                                        | What the agent does differently                                                       | Source                                                                        |
-| -------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `ultrathink`               | A Claude Code keyword that sets the thinking budget to its maximum.                  | Thinks much longer before answering, for hard design or debugging problems.           | [Anthropic](https://www.anthropic.com/engineering/claude-code-best-practices) |
-| `the work will come to me` | An operator's stance: handle the chores you notice instead of filing them as to-dos. | Makes an agent fix neglected operational tasks itself instead of only reporting them. | [craigbalding](https://x.com/craigbalding/status/2129627467258167518)         |
+Terms that change how the agent itself works, rather than what it builds. No entries yet; see [Contributing](#contributing).
 
 ## Frontend and UX
 
