@@ -10,7 +10,7 @@ An entry is added only when it meets all of these:
 Add a row to the table in the right section:
 
 ```markdown
-| `term` | What it makes the agent do. | [Source name](https://link) |
+| `term` | What it means, in plain words. | What the agent does differently. | [Source name](https://link) |
 ```
 
 Each URL may appear only once in the readme. If the source is already listed under **Sources**, write its short name (such as `swyx`) in the Source column instead of the link. If it is new and you expect more entries from it, add it to **Sources** and use its short name.
