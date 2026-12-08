@@ -7,12 +7,14 @@ An entry is added only when it meets all of these:
 3. **It says what the term makes the agent do.** Write one line describing the effect, not what the term means in general.
 4. **It is not already listed.** Search the readme first. Add a synonym to the existing entry instead of making a new one.
 
-Format:
+Add a row to the table in the right section:
 
 ```markdown
-- `term` — What it makes the agent do. [Source](https://link)
+| `term` | What it makes the agent do. | [Source name](https://link) |
 ```
 
-Put it at the bottom of the right section. If a phrase is popular but there is evidence that it does not help, add it under **Phrases That Do Not Work**.
+Each URL may appear only once in the readme. If the source is already listed under **Sources**, write its short name (such as `swyx`) in the Source column instead of the link. If it is new and you expect more entries from it, add it to **Sources** and use its short name.
+
+Put the row at the bottom of the table. If a phrase is popular but there is evidence that it does not help, add it under **Phrases That Do Not Work**.
 
 Open one pull request for each entry, with a title in the form `Add term`.
