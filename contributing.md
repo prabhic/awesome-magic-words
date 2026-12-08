@@ -10,7 +10,7 @@ An entry is added only when it meets all of these:
 Format:
 
 ```markdown
-- **term**: What it makes the agent do. [Source](https://link)
+- `term` — What it makes the agent do. [Source](https://link)
 ```
 
 Put it at the bottom of the right section. If a phrase is popular but there is evidence that it does not help, add it under **Phrases That Do Not Work**.
